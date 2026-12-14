@@ -1,6 +1,7 @@
 <?php
 
 use Filament\Actions\DeleteAction;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Auth\User;
@@ -62,7 +63,7 @@ it('queues the upload from the send action', function () {
                 ['name' => 'Client', 'email' => 'client@example.com', 'auth_mode' => 'assinaturaTela', 'phone_country' => '55', 'phone_number' => null, 'send_automatic_email' => true],
             ],
         ])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     $undoRepeaterFake();
 
@@ -83,7 +84,7 @@ it('requires a name for each signer', function () {
             'file' => UploadedFile::fake()->create('contract.pdf', 10, 'application/pdf'),
             'signers' => [['name' => null, 'auth_mode' => 'assinaturaTela']],
         ])
-        ->assertHasActionErrors(['signers.0.name' => 'required']);
+        ->assertHasFormErrors(['signers.0.name' => 'required']);
 
     $undoRepeaterFake();
 
@@ -103,7 +104,7 @@ it('cancels the document at ZapSign', function () {
 
     Livewire::test(ViewDocument::class, ['record' => $this->document->getRouteKey()])
         ->callAction('cancel', data: ['reason' => 'Wrong value', 'notify_signers' => true])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/api/v1/refuse/')
         && $request['doc_token'] === 'doc-1'
@@ -146,8 +147,7 @@ it('adds and removes signers', function () {
     $open = Signer::query()->where('token', 'sig-2')->firstOrFail();
 
     Livewire::test(SignersRelationManager::class, ['ownerRecord' => $this->document, 'pageClass' => ViewDocument::class])
-        ->assertCanSeeTableRecords($this->document->signers)
-        ->assertTableActionHidden('removeSigner', Signer::query()->where('token', 'sig-1')->firstOrFail())
+        ->assertCanSeeTableRecords($this->document->signers)->assertActionHidden(TestAction::make('removeSigner')->table(Signer::query()->where('token', 'sig-1')->firstOrFail()))
         ->callTableAction('addSigner', data: ['name' => 'Witness', 'auth_mode' => 'assinaturaTela'])
         ->callTableAction('removeSigner', $open);
 
