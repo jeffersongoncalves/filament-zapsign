@@ -10,6 +10,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use JeffersonGoncalves\Filament\ZapSign\Resources\WebhookCallResource\Pages\ListWebhookCalls;
@@ -42,9 +43,9 @@ class WebhookCallResource extends Resource
         return __('filament-zapsign::zapsign.webhook_call.plural_label');
     }
 
-    public static function canCreate(): bool
+    public static function getCreateAuthorizationResponse(): Response
     {
-        return false;
+        return Response::deny();
     }
 
     public static function table(Table $table): Table

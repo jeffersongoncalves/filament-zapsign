@@ -14,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use JeffersonGoncalves\Filament\ZapSign\Resources\DocumentResource\DocumentActions;
 use JeffersonGoncalves\Filament\ZapSign\Resources\DocumentResource\Pages\ListDocuments;
@@ -47,10 +48,10 @@ class DocumentResource extends Resource
         return __('filament-zapsign::zapsign.document.plural_label');
     }
 
-    public static function canCreate(): bool
+    public static function getCreateAuthorizationResponse(): Response
     {
         // Documents are sent with the "Send document" action (queued upload), not a create form.
-        return false;
+        return Response::deny();
     }
 
     public static function getEloquentQuery(): Builder
